@@ -11,12 +11,14 @@ export class CustomerMapper {
       lastName: customer.getName().getLastName(),
       email: customer.getEmail().getValue(),
       phone: customer.getPhone().getValue(),
-      line1: address.getLine1(),
-      line2: address.getLine2(),
-      city: address.getCity(),
-      state: address.getState(),
-      postalCode: address.getPostalCode(),
-      country: address.getCountry(),
+      address: {
+        line1: address.getLine1(),
+        line2: address.getLine2(),
+        city: address.getCity(),
+        state: address.getState(),
+        postalCode: address.getPostalCode(),
+        country: address.getCountry(),
+      },
       availableCredit: customer.getAvailableCredit().getValue(),
     };
   }
