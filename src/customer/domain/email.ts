@@ -22,6 +22,10 @@ export class Email {
     return this.value === other.value;
   }
 
+  getValue(): string {
+    return this.value;
+  }
+
   toString(): string {
     return this.value;
   }

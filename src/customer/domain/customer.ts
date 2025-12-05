@@ -69,7 +69,7 @@ export class Customer {
     return this.phone;
   }
 
-  getAddress(): Address | undefined {
+  getAddress(): Address {
     return this.address;
   }
 

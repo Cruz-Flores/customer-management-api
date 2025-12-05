@@ -1,3 +1,5 @@
+import { randomUUID } from 'crypto';
+
 export class Id {
   private readonly value: string;
 
@@ -5,7 +7,10 @@ export class Id {
     this.value = value;
   }
 
-  static create(id: string): Id {
+  static create(id?: string): Id {
+    if (!id) {
+      return new Id(randomUUID());
+    }
     if (!this.isValidUuid(id)) {
       throw new Error(`Invalid Id UUID: "${id}"`);
     }
@@ -14,6 +19,10 @@ export class Id {
 
   equals(other: Id): boolean {
     return this.value === other.value;
+  }
+
+  getValue(): string {
+    return this.value;
   }
 
   toString(): string {

@@ -36,4 +36,8 @@ export class Credit {
   getAmount(): Money {
     return this.value;
   }
+
+  getValue(): number {
+    return this.value.toNumber();
+  }
 }

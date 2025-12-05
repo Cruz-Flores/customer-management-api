@@ -1,11 +1,11 @@
-import { Address } from '../bounded-context/domain/address';
-import { Credit } from '../bounded-context/domain/credit';
-import { Customer } from '../bounded-context/domain/customer';
-import { Email } from '../bounded-context/domain/email';
-import { Id } from '../bounded-context/domain/id';
-import { Money } from '../bounded-context/domain/money';
-import { Name } from '../bounded-context/domain/name';
-import { Phone } from '../bounded-context/domain/phone';
+import { Address } from './address';
+import { Credit } from './credit';
+import { Customer } from './customer';
+import { Email } from './email';
+import { Id } from './id';
+import { Money } from './money';
+import { Name } from './name';
+import { Phone } from './phone';
 
 class CustomerBuilder {
   private id = '550e8400-e29b-41d4-a716-446655440000';
