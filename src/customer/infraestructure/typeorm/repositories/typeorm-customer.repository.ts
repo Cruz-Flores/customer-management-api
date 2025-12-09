@@ -82,7 +82,7 @@ export class TypeOrmCustomerRepository implements CustomerRepository {
   }
 
   async delete(id: Id): Promise<void> {
-    await this.repository.delete(id.getValue());
+    await this.repository.softDelete(id.getValue());
   }
 
   private toEntity(customer: Customer): CustomerEntity {

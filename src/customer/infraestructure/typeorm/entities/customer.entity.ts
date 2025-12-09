@@ -54,7 +54,7 @@ export class CustomerEntity {
   @CreateDateColumn({ name: 'created_at' })
   readonly createdAt!: Date;
 
-  @UpdateDateColumn({ name: 'updated_at' })
+  @UpdateDateColumn({ name: 'updated_at', nullable: true, default: null })
   readonly updatedAt!: Date;
 
   @DeleteDateColumn({ name: 'deleted_at' })
