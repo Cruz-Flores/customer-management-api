@@ -70,10 +70,7 @@
       "json",
       "ts"
     ],
-    "rootDir": ".",
-    "roots": [
-      "<rootDir>/bounded-context"
-    ],
+    "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
