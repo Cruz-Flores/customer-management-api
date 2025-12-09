@@ -1,5 +1,7 @@
 import { randomUUID } from 'crypto';
 
+import { InvalidIdException } from './exceptions/invalid-id.exception';
+
 export class Id {
   private readonly value: string;
 
@@ -12,7 +14,7 @@ export class Id {
       return new Id(randomUUID());
     }
     if (!this.isValidUuid(id)) {
-      throw new Error(`Invalid Id UUID: "${id}"`);
+      throw new InvalidIdException(id);
     }
     return new Id(id);
   }

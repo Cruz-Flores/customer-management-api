@@ -10,6 +10,7 @@ import {
   Post,
   Put,
   Query,
+  UseFilters,
 } from '@nestjs/common';
 
 import { AddCreditDto } from '../application/dtos/add-credit.dto';
@@ -18,6 +19,7 @@ import { CreateCustomerDto } from '../application/dtos/create-customer.dto';
 import { CustomerResponseDto } from '../application/dtos/customer-response.dto';
 import { DeleteCustomerService } from '../application/use-cases/delete-customer.service';
 import { GetCustomerByIdService } from '../application/use-cases/get-customer-by-id.service';
+import { InvalidIdExceptionFilter } from './filters/invalid-id-exception.filter';
 import { ListCustomersQueryDto } from '../application/dtos/list-customers-query.dto';
 import { ListCustomersService } from '../application/use-cases/list-customers.service';
 import { RegisterCustomerService } from '../application/use-cases/register-customer.service';
@@ -25,6 +27,7 @@ import { UpdateCustomerDto } from '../application/dtos/update-customer.dto';
 import { UpdateCustomerService } from '../application/use-cases/update-customer.service';
 
 @Controller('customers')
+@UseFilters(InvalidIdExceptionFilter)
 export class CustomersController {
   constructor(
     private readonly registerCustomerService: RegisterCustomerService,
