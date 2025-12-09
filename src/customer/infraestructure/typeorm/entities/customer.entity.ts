@@ -1,4 +1,11 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  PrimaryColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
 @Entity('customers')
 export class CustomerEntity {
@@ -43,4 +50,13 @@ export class CustomerEntity {
     default: 0,
   })
   readonly availableCredit!: number;
+
+  @CreateDateColumn({ name: 'created_at' })
+  readonly createdAt!: Date;
+
+  @UpdateDateColumn({ name: 'updated_at' })
+  readonly updatedAt!: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at' })
+  readonly deletedAt?: Date;
 }

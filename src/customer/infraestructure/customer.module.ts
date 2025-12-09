@@ -5,9 +5,9 @@ import { CustomerRepository } from '../application/repositories/customer.reposit
 import { CustomersController } from './customers.controller';
 import { DeleteCustomerService } from '../application/use-cases/delete-customer.service';
 import { GetCustomerByIdService } from '../application/use-cases/get-customer-by-id.service';
-import { InMemoryCustomerRepository } from './in-memory/in-memory-customer.repository';
 import { ListCustomersService } from '../application/use-cases/list-customers.service';
 import { RegisterCustomerService } from '../application/use-cases/register-customer.service';
+import { TypeOrmCustomerRepository } from './typeorm/repositories/typeorm-customer.repository';
 import { UpdateCustomerService } from '../application/use-cases/update-customer.service';
 
 @Module({
@@ -15,7 +15,7 @@ import { UpdateCustomerService } from '../application/use-cases/update-customer.
   providers: [
     {
       provide: CustomerRepository,
-      useClass: InMemoryCustomerRepository,
+      useClass: TypeOrmCustomerRepository,
     },
     RegisterCustomerService,
     UpdateCustomerService,
