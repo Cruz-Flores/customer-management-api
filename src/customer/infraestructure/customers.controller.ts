@@ -1,4 +1,14 @@
 import {
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
+import {
   Body,
   Controller,
   Delete,
@@ -26,6 +36,7 @@ import { RegisterCustomerService } from '../application/use-cases/register-custo
 import { UpdateCustomerDto } from '../application/dtos/update-customer.dto';
 import { UpdateCustomerService } from '../application/use-cases/update-customer.service';
 
+@ApiTags('customers')
 @Controller('customers')
 @UseFilters(InvalidIdExceptionFilter)
 export class CustomersController {
@@ -39,6 +50,10 @@ export class CustomersController {
   ) {}
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get customer by ID' })
+  @ApiParam({ name: 'id', description: 'Customer UUID', type: String })
+  @ApiOkResponse({ description: 'Customer found', type: CustomerResponseDto })
+  @ApiNotFoundResponse({ description: 'Customer not found' })
   async getOne(
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<CustomerResponseDto> {
@@ -46,6 +61,35 @@ export class CustomersController {
   }
 
   @Get()
+  @ApiOperation({
+    summary: 'Get all customers with optional filters and sorting',
+  })
+  @ApiQuery({
+    name: 'email',
+    required: false,
+    description: 'Filter by email (exact match)',
+  })
+  @ApiQuery({
+    name: 'name',
+    required: false,
+    description: 'Filter by name (partial match)',
+  })
+  @ApiQuery({
+    name: 'sortBy',
+    required: false,
+    enum: ['firstName', 'lastName', 'email', 'availableCredit'],
+    description: 'Field to sort by',
+  })
+  @ApiQuery({
+    name: 'sortOrder',
+    required: false,
+    enum: ['asc', 'desc'],
+    description: 'Sort order',
+  })
+  @ApiOkResponse({
+    description: 'List of customers',
+    type: [CustomerResponseDto],
+  })
   async getAll(
     @Query() filters: ListCustomersQueryDto,
   ): Promise<CustomerResponseDto[]> {
@@ -53,11 +97,23 @@ export class CustomersController {
   }
 
   @Post()
+  @ApiOperation({ summary: 'Create a new customer' })
+  @ApiCreatedResponse({
+    description: 'Customer created successfully',
+    type: CustomerResponseDto,
+  })
   async create(@Body() dto: CreateCustomerDto): Promise<CustomerResponseDto> {
     return this.registerCustomerService.execute(dto);
   }
 
   @Put(':id')
+  @ApiOperation({ summary: 'Update customer information' })
+  @ApiParam({ name: 'id', description: 'Customer UUID', type: String })
+  @ApiOkResponse({
+    description: 'Customer updated successfully',
+    type: CustomerResponseDto,
+  })
+  @ApiNotFoundResponse({ description: 'Customer not found' })
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCustomerDto,
@@ -67,11 +123,22 @@ export class CustomersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete customer (soft delete)' })
+  @ApiParam({ name: 'id', description: 'Customer UUID', type: String })
+  @ApiNoContentResponse({ description: 'Customer deleted successfully' })
+  @ApiNotFoundResponse({ description: 'Customer not found' })
   async delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return await this.deleteCustomerService.execute(id);
   }
 
   @Post(':customerId/credit')
+  @ApiOperation({ summary: 'Add credit to customer account' })
+  @ApiParam({ name: 'customerId', description: 'Customer UUID', type: String })
+  @ApiOkResponse({
+    description: 'Credit added successfully',
+    type: CustomerResponseDto,
+  })
+  @ApiNotFoundResponse({ description: 'Customer not found' })
   async addCredit(
     @Param('customerId', ParseUUIDPipe) customerId: string,
     @Body() dto: AddCreditDto,
