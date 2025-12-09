@@ -11,6 +11,8 @@ import {
   Query,
 } from '@nestjs/common';
 
+import { AddCreditDto } from '../application/dtos/add-credit.dto';
+import { AddCreditService } from '../application/use-cases/add-credit.service';
 import { CreateCustomerDto } from '../application/dtos/create-customer.dto';
 import { CustomerResponseDto } from '../application/dtos/customer-response.dto';
 import { DeleteCustomerService } from '../application/use-cases/delete-customer.service';
@@ -29,6 +31,7 @@ export class CustomersController {
     private readonly deleteCustomerService: DeleteCustomerService,
     private readonly getCustomerByIdService: GetCustomerByIdService,
     private readonly listCustomersService: ListCustomersService,
+    private readonly addCreditService: AddCreditService,
   ) {}
 
   @Get(':id')
@@ -60,5 +63,13 @@ export class CustomersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id') id: string): Promise<void> {
     return await this.deleteCustomerService.execute(id);
+  }
+
+  @Post(':customerId/credit')
+  async addCredit(
+    @Param('customerId') customerId: string,
+    @Body() dto: AddCreditDto,
+  ): Promise<CustomerResponseDto> {
+    return this.addCreditService.execute(customerId, dto.amount);
   }
 }

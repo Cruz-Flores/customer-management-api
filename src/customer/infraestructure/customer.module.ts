@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AddCreditService } from '../application/use-cases/add-credit.service';
 import { CustomerRepository } from '../application/repositories/customer.repository';
 import { CustomersController } from './customers.controller';
 import { DeleteCustomerService } from '../application/use-cases/delete-customer.service';
@@ -21,6 +22,7 @@ import { UpdateCustomerService } from '../application/use-cases/update-customer.
     DeleteCustomerService,
     GetCustomerByIdService,
     ListCustomersService,
+    AddCreditService,
   ],
 })
 export class CustomerModule {}
