@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { CustomerModule } from './customer/infraestructure/customer.module';
+import { CustomerModule } from './customer/infrastructure/customer.module';
 import { DatabaseModule } from './database/database.module';
 
 @Module({

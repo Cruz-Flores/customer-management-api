@@ -519,7 +519,7 @@ curl -X GET "https://customer-management-api-latest.onrender.com/customers?sortB
 
 # 🚀 Deployment Architecture
 
-## Infrastructure
+## Current Infrastructure (Technical Challenge)
 
 - **Platform**: Render (PaaS)
   - Automatic deployments from `main` branch
@@ -534,6 +534,29 @@ curl -X GET "https://customer-management-api-latest.onrender.com/customers?sortB
 - **CI/CD**: GitHub Actions (implied by Render integration)
   - Automatic builds on push
   - Zero-downtime deployments
+
+## Production Deployment Strategy (AWS)
+
+> **Production-Ready Architecture**: For a production environment on AWS, the deployment would use:
+>
+> - **ECS (Elastic Container Service)** with Fargate for container orchestration
+> - **Application Load Balancer (ALB)** for traffic distribution and health checks
+> - **RDS Aurora PostgreSQL** for managed database with multi-AZ deployment
+> - **ECR (Elastic Container Registry)** for Docker image storage
+> - **CloudWatch** for logging and monitoring
+> - **Secrets Manager** for environment variables and credentials
+> - **VPC** with public/private subnets for network isolation
+>
+> **Why ECS over Lambda?**
+> - Better support for monolithic architectures
+> - Predictable performance and cold start elimination
+> - Simplified deployment process (single container)
+> - Easier debugging and log management
+> - More control over container resources and scaling policies
+>
+> The hexagonal architecture maintains clean layer separation, making it platform-agnostic and straightforward to deploy on any container orchestration platform (ECS, Kubernetes, etc.).
+>
+> For this technical challenge, Render was chosen for simplicity and rapid deployment while maintaining the same architectural principles.
 
 ## Environment Configuration
 

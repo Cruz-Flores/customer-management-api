@@ -252,6 +252,12 @@ The application is deployed on:
 
 Environment variables are managed through Render's dashboard
 
+### Production Deployment Considerations
+
+> **Note**: For production deployment on AWS, I would use **ECS (Elastic Container Service)** with Fargate for container orchestration, connected to **RDS Aurora PostgreSQL**. ECS provides better support for monolithic architectures with predictable scaling, health checks, and simplified deployment compared to Lambda. The current hexagonal architecture maintains the same layer separation, making it straightforward to deploy on any container platform.
+>
+> For this technical challenge, Render was chosen for simplicity and faster setup while maintaining production-ready architecture principles.
+
 ---
 
 ## 📋 Technical Challenge Context
