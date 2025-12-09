@@ -43,6 +43,41 @@ export class InMemoryCustomerRepository implements CustomerRepository {
       });
     }
 
+    if (filters?.sortBy) {
+      const sortOrder = filters.sortOrder ?? 'asc';
+      const multiplier = sortOrder === 'asc' ? 1 : -1;
+
+      customers.sort((a, b) => {
+        let valueA: string | number;
+        let valueB: string | number;
+
+        switch (filters.sortBy) {
+          case 'firstName':
+            valueA = a.getName().getFirstName().toLowerCase();
+            valueB = b.getName().getFirstName().toLowerCase();
+            break;
+          case 'lastName':
+            valueA = a.getName().getLastName().toLowerCase();
+            valueB = b.getName().getLastName().toLowerCase();
+            break;
+          case 'email':
+            valueA = a.getEmail().getValue().toLowerCase();
+            valueB = b.getEmail().getValue().toLowerCase();
+            break;
+          case 'availableCredit':
+            valueA = a.getAvailableCredit().getValue();
+            valueB = b.getAvailableCredit().getValue();
+            break;
+          default:
+            return 0;
+        }
+
+        if (valueA < valueB) return -1 * multiplier;
+        if (valueA > valueB) return 1 * multiplier;
+        return 0;
+      });
+    }
+
     return customers;
   }
 
