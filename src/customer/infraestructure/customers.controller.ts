@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseUUIDPipe,
   Post,
   Put,
   Query,
@@ -35,7 +36,9 @@ export class CustomersController {
   ) {}
 
   @Get(':id')
-  async getOne(@Param('id') id: string): Promise<CustomerResponseDto> {
+  async getOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CustomerResponseDto> {
     return this.getCustomerByIdService.execute(id);
   }
 
@@ -53,7 +56,7 @@ export class CustomersController {
 
   @Put(':id')
   async update(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCustomerDto,
   ): Promise<CustomerResponseDto> {
     return this.updateCustomerService.execute(id, dto);
@@ -61,13 +64,13 @@ export class CustomersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param('id') id: string): Promise<void> {
+  async delete(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return await this.deleteCustomerService.execute(id);
   }
 
   @Post(':customerId/credit')
   async addCredit(
-    @Param('customerId') customerId: string,
+    @Param('customerId', ParseUUIDPipe) customerId: string,
     @Body() dto: AddCreditDto,
   ): Promise<CustomerResponseDto> {
     return this.addCreditService.execute(customerId, dto.amount);
