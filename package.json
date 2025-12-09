@@ -21,7 +21,8 @@
     "typeorm": "typeorm-ts-node-commonjs -d src/database/data-source.ts",
     "migrations:generate": "yarn typeorm migration:generate",
     "migrations:create": "typeorm-ts-node-commonjs migration:create",
-    "migrations:run": "yarn typeorm migration:run"
+    "migrations:run": "yarn typeorm migration:run",
+    "migrations:revert": "yarn typeorm migration:revert"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
