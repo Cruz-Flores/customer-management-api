@@ -43,4 +43,4 @@ jobs:
 
       - name: Trigger Render.com Deploy
         run: |
-          curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+          curl -X POST "${{ secrets.RENDER_DEPLOY_WEBHOOK_URL }}"
