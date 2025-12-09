@@ -1,0 +1,55 @@
+# Dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Development files
+dist
+coverage
+.nyc_output
+
+# IDE files
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Documentation
+docs
+*.md
+!README.md
+
+# Test files
+test
+*.spec.ts
+*.test.ts
+
+# Build files
+*.log
+
+# Database
+postgres_data
+*.sql
+*.db
+
+# Misc
+.prettierrc
+.eslintrc.js
+eslint.config.mjs
+tsconfig.json
+tsconfig.build.json
+nest-cli.json
