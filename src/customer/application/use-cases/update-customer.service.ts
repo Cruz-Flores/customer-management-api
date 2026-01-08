@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { Address } from '../../domain/address';
 import { Customer } from '../../domain/customer';
-import { CustomerRepository } from '../repositories/customer.repository';
+import { CustomerRepository } from '../../domain/customer.repository';
 import { Email } from '../../domain/email';
 import { Id } from '../../domain/id';
 import { Phone } from '../../domain/phone';

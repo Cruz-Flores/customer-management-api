@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { Id } from '../../domain/id';
-import { CustomerRepository } from '../repositories/customer.repository';
+import { CustomerRepository } from '../../domain/customer.repository';
 
 @Injectable()
 export class DeleteCustomerService {

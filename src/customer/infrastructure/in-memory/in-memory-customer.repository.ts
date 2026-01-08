@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { Customer } from '../../domain/customer';
-import { CustomerRepository } from '../../application/repositories/customer.repository';
+import { CustomerRepository } from '../../domain/customer.repository';
 import { Id } from '../../domain/id';
 import { ListCustomersQueryDto } from '../../application/dtos/list-customers-query.dto';
 

@@ -4,7 +4,7 @@ import { Address } from '../../domain/address';
 import { CreateCustomerDto } from '../dtos/create-customer.dto';
 import { Customer } from '../../domain/customer';
 import { CustomerMapper } from '../mappers/customer.mapper';
-import { CustomerRepository } from '../repositories/customer.repository';
+import { CustomerRepository } from '../../domain/customer.repository';
 import { CustomerResponseDto } from '../dtos/customer-response.dto';
 import { Email } from '../../domain/email';
 import { Id } from '../../domain/id';

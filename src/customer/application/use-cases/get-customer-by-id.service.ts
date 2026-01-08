@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { Id } from '../../domain/id';
-import { CustomerRepository } from '../repositories/customer.repository';
+import { CustomerRepository } from '../../domain/customer.repository';
 import { CustomerMapper } from '../mappers/customer.mapper';
 import { CustomerResponseDto } from '../dtos/customer-response.dto';
 

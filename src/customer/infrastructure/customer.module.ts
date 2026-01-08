@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { AddCreditService } from '../application/use-cases/add-credit.service';
 import { CustomerEntity } from './typeorm/entities/customer.entity';
-import { CustomerRepository } from '../application/repositories/customer.repository';
+import { CustomerRepository } from '../domain/customer.repository';
 import { CustomersController } from './customers.controller';
 import { DeleteCustomerService } from '../application/use-cases/delete-customer.service';
 import { GetCustomerByIdService } from '../application/use-cases/get-customer-by-id.service';
