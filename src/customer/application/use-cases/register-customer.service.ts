@@ -7,16 +7,23 @@ import { CustomerMapper } from '../mappers/customer.mapper';
 import { CustomerRepository } from '../../domain/customer.repository';
 import { CustomerResponseDto } from '../dtos/customer-response.dto';
 import { Email } from '../../domain/email';
+import { EnsureEmailAvailableService } from '../../domain/ensure-email-available.service';
 import { Id } from '../../domain/id';
 import { Name } from '../../domain/name';
 import { Phone } from '../../domain/phone';
 
 @Injectable()
 export class RegisterCustomerService {
-  constructor(private readonly repository: CustomerRepository) {}
+  constructor(
+    private readonly repository: CustomerRepository,
+    private readonly ensureEmailAvailable: EnsureEmailAvailableService,
+  ) {}
 
   async execute(dto: CreateCustomerDto): Promise<CustomerResponseDto> {
     const customer = this.buildCustomerEntity(dto);
+    await this.ensureEmailAvailable.execute({
+      email: customer.getEmail(),
+    });
     await this.repository.save(customer);
 
     return CustomerMapper.toResponse(customer);

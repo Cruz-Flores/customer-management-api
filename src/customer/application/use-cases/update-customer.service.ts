@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 
 import { Address } from '../../domain/address';
 import { Customer } from '../../domain/customer';
+import { CustomerMapper } from '../mappers/customer.mapper';
 import { CustomerRepository } from '../../domain/customer.repository';
+import { CustomerResponseDto } from '../dtos/customer-response.dto';
 import { Email } from '../../domain/email';
+import { EnsureEmailAvailableService } from '../../domain/ensure-email-available.service';
 import { Id } from '../../domain/id';
 import { Phone } from '../../domain/phone';
 import { UpdateCustomerDto } from '../dtos/update-customer.dto';
-import { CustomerResponseDto } from '../dtos/customer-response.dto';
-import { CustomerMapper } from '../mappers/customer.mapper';
 
 type ContactInfoPatch = {
   email?: Email;
@@ -18,7 +19,10 @@ type ContactInfoPatch = {
 
 @Injectable()
 export class UpdateCustomerService {
-  constructor(private readonly repository: CustomerRepository) {}
+  constructor(
+    private readonly repository: CustomerRepository,
+    private readonly ensureEmailAvailable: EnsureEmailAvailable,
+  ) {}
 
   async execute(
     id: string,
@@ -29,6 +33,15 @@ export class UpdateCustomerService {
     const contactInfoPatch = this.buildContactInfoPatch(dto, customer);
     if (!this.hasAnyChange(contactInfoPatch)) {
       return CustomerMapper.toResponse(customer);
+    }
+    if (
+      contactInfoPatch.email &&
+      !contactInfoPatch.email.equals(customer.getEmail())
+    ) {
+      await this.ensureEmailAvailable.execute({
+        email: contactInfoPatch.email,
+        userId: customerId,
+      });
     }
     customer.updateContactInfo(contactInfoPatch);
     await this.repository.save(customer);
