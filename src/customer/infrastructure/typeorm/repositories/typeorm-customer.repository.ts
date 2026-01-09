@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 
@@ -27,17 +27,12 @@ export class TypeOrmCustomerRepository implements CustomerRepository {
     return void 0;
   }
 
-  async getOne(id: Id): Promise<Customer> {
+  async getOne(id: Id): Promise<Customer | null> {
     const entity = await this.repository.findOne({
       where: { id: id.getValue() },
     });
-    if (!entity) {
-      throw new NotFoundException(
-        `Customer with ID ${id.getValue()} not found`,
-      );
-    }
 
-    return this.toDomain(entity);
+    return entity ? this.toDomain(entity) : null;
   }
 
   async getAll(filters?: ListCustomersQueryDto): Promise<Customer[]> {

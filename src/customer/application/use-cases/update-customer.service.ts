@@ -5,6 +5,7 @@ import { Customer } from '../../domain/customer';
 import { CustomerMapper } from '../mappers/customer.mapper';
 import { CustomerRepository } from '../../domain/customer.repository';
 import { CustomerResponseDto } from '../dtos/customer-response.dto';
+import { CustomerService } from '../../domain/customer.service';
 import { Email } from '../../domain/email';
 import { EnsureEmailAvailableService } from '../../domain/ensure-email-available.service';
 import { Id } from '../../domain/id';
@@ -21,7 +22,8 @@ type ContactInfoPatch = {
 export class UpdateCustomerService {
   constructor(
     private readonly repository: CustomerRepository,
-    private readonly ensureEmailAvailable: EnsureEmailAvailable,
+    private readonly ensureEmailAvailable: EnsureEmailAvailableService,
+    private readonly customerService: CustomerService,
   ) {}
 
   async execute(
@@ -29,7 +31,7 @@ export class UpdateCustomerService {
     dto: UpdateCustomerDto,
   ): Promise<CustomerResponseDto> {
     const customerId = Id.create(id);
-    const customer = await this.repository.getOne(customerId);
+    const customer = await this.customerService.getOne(customerId);
     const contactInfoPatch = this.buildContactInfoPatch(dto, customer);
     if (!this.hasAnyChange(contactInfoPatch)) {
       return CustomerMapper.toResponse(customer);

@@ -4,6 +4,7 @@ import { AddCreditService } from '../application/use-cases/add-credit.service';
 import { CustomerEntity } from './typeorm/entities/customer.entity';
 import { CustomerRepository } from '../domain/customer.repository';
 import { CustomersController } from './customers.controller';
+import { CustomerService } from '../domain/customer.service';
 import { DeleteCustomerService } from '../application/use-cases/delete-customer.service';
 import { EnsureEmailAvailableService } from '../domain/ensure-email-available.service';
 import { GetCustomerByIdService } from '../application/use-cases/get-customer-by-id.service';
@@ -25,6 +26,12 @@ import { UpdateCustomerService } from '../application/use-cases/update-customer.
       provide: EnsureEmailAvailableService,
       useFactory: (customerRepository: CustomerRepository) =>
         new EnsureEmailAvailableService(customerRepository),
+      inject: [CustomerRepository],
+    },
+    {
+      provide: CustomerService,
+      useFactory: (customerRepository: CustomerRepository) =>
+        new CustomerService(customerRepository),
       inject: [CustomerRepository],
     },
     RegisterCustomerService,
