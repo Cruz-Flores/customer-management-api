@@ -4,11 +4,13 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
 import { envs } from './config';
+import { DomainExceptionFilter } from './customer/infrastructure/http/domain-exception.filter';
 
 const logger = new Logger('Main');
 const port = envs.port;
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.useGlobalFilters(new DomainExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
