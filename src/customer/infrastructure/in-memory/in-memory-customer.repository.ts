@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { Customer } from '../../domain/customer';
 import { CustomerRepository } from '../../domain/customer.repository';
@@ -8,26 +8,41 @@ import { ListCustomersQueryDto } from '../../application/dtos/list-customers-que
 @Injectable()
 export class InMemoryCustomerRepository implements CustomerRepository {
   private customers: Map<string, Customer> = new Map();
+  private deletedIds: Set<string> = new Set();
 
   async save(customer: Customer): Promise<void> {
+    await this.validateEmailUniqueness(customer);
     this.customers.set(customer.getId().getValue(), customer);
 
     return void 0;
   }
 
-  async getOne(id: Id): Promise<Customer> {
-    const customer = this.customers.get(id.getValue());
-    if (!customer) {
-      throw new NotFoundException(
-        `Customer with ID ${id.getValue()} not found`,
-      );
+  private async validateEmailUniqueness(customer: Customer): Promise<void> {
+    const customerId = customer.getId().getValue();
+    const customerEmail = customer.getEmail().getValue();
+    const customersWithEmail = await this.getAll({ email: customerEmail });
+    const existingCustomerWithEmail = customersWithEmail.find(
+      (c) => c.getId().getValue() !== customerId,
+    );
+    if (!existingCustomerWithEmail) {
+      return void 0;
     }
+    throw new Error(`Customer with email ${customerEmail} already exists`);
+  }
 
-    return customer;
+  async getOne(id: Id): Promise<Customer | null> {
+    if (this.deletedIds.has(id.getValue())) {
+      return null;
+    }
+    const customer = this.customers.get(id.getValue());
+
+    return customer ?? null;
   }
 
   async getAll(filters?: ListCustomersQueryDto): Promise<Customer[]> {
-    let customers = Array.from(this.customers.values());
+    let customers = Array.from(this.customers.values()).filter(
+      (customer) => !this.deletedIds.has(customer.getId().getValue()),
+    );
     if (filters?.email) {
       customers = customers.filter(
         (customer) =>
@@ -82,7 +97,7 @@ export class InMemoryCustomerRepository implements CustomerRepository {
   }
 
   async delete(id: Id): Promise<void> {
-    this.customers.delete(id.getValue());
+    this.deletedIds.add(id.getValue());
 
     return void 0;
   }
