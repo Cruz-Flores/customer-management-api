@@ -101,4 +101,13 @@ export class InMemoryCustomerRepository implements CustomerRepository {
 
     return void 0;
   }
+
+  reset(): void {
+    this.customers.clear();
+    this.deletedIds.clear();
+  }
+
+  size(): number {
+    return this.customers.size - this.deletedIds.size;
+  }
 }

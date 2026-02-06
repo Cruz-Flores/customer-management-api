@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { CustomerMapper } from '../mappers/customer.mapper';
 import { CustomerRepository } from '../../domain/customer.repository';
 import { CustomerResponseDto } from '../dtos/customer-response.dto';
-import { CustomerService } from 'src/customer/domain/customer.service';
+import { CustomerService } from '../../domain/customer.service';
 import { Id } from '../../domain/id';
 import { Money } from '../../domain/money';
 

@@ -15,6 +15,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
     }
 
     return response.status(mapped.status).json({
+      statusCode: mapped.status,
       code: mapped.code,
       message: mapped.message,
     });
