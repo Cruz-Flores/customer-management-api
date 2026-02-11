@@ -12,7 +12,7 @@ import { CustomersController } from '../src/customer/infrastructure/customers.co
 import { CustomerResponseDto } from '../src/customer/application/dtos/customer-response.dto';
 import { CustomerService } from '../src/customer/domain/customer.service';
 import { DeleteCustomerService } from '../src/customer/application/use-cases/delete-customer.service';
-import { DomainExceptionFilter } from '../src/customer/infrastructure/filters/domain-exception.filter';
+import { GlobalExceptionFilter } from '../src/common/filters/http-exception.filter';
 import { Email } from '../src/customer/domain/email';
 import { EnsureEmailAvailableService } from '../src/customer/domain/ensure-email-available.service';
 import { GetCustomerByIdService } from '../src/customer/application/use-cases/get-customer-by-id.service';
@@ -27,8 +27,10 @@ import { UpdateCustomerService } from '../src/customer/application/use-cases/upd
 type ErrorResponse = {
   statusCode: number;
   message: string | string[];
-  code?: string;
-  error?: string;
+  code: string;
+  type: string;
+  timestamp: string;
+  path?: string;
 };
 
 describe('CustomersController (e2e)', () => {
@@ -72,7 +74,7 @@ describe('CustomersController (e2e)', () => {
         transform: true,
       }),
     );
-    app.useGlobalFilters(new DomainExceptionFilter());
+    app.useGlobalFilters(new GlobalExceptionFilter());
     await app.init();
     inMemoryRepository =
       moduleRef.get<InMemoryCustomerRepository>(CustomerRepository);
