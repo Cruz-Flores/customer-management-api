@@ -4,7 +4,11 @@ import {
 } from '../../src/customer/application/dtos/create-customer.dto';
 import { UpdateCustomerDto } from '../../src/customer/application/dtos/update-customer.dto';
 import { AddCreditDto } from '../../src/customer/application/dtos/add-credit.dto';
-import { ListCustomersQueryDto } from '../../src/customer/application/dtos/list-customers-query.dto';
+import {
+  ListCustomersQueryDto,
+  SortField,
+  SortOrder,
+} from '../../src/customer/application/dtos/list-customers-query.dto';
 
 export class CustomerFactory {
   static createValidAddress(): AddressDto {
@@ -150,7 +154,7 @@ export class CustomerFactory {
 
   static createInvalidSortByDto(): ListCustomersQueryDto {
     return {
-      sortBy: 'invalidField' as any,
+      sortBy: 'invalidField' as SortField,
       sortOrder: 'asc',
     };
   }
@@ -158,7 +162,7 @@ export class CustomerFactory {
   static createInvalidSortOrderDto(): ListCustomersQueryDto {
     return {
       sortBy: 'firstName',
-      sortOrder: 'invalid' as any,
+      sortOrder: 'invalid' as SortOrder,
     };
   }
 }

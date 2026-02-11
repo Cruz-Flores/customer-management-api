@@ -12,7 +12,7 @@ import { CustomersController } from '../src/customer/infrastructure/customers.co
 import { CustomerResponseDto } from '../src/customer/application/dtos/customer-response.dto';
 import { CustomerService } from '../src/customer/domain/customer.service';
 import { DeleteCustomerService } from '../src/customer/application/use-cases/delete-customer.service';
-import { DomainExceptionFilter } from '../src/customer/infrastructure/http/domain-exception.filter';
+import { DomainExceptionFilter } from '../src/customer/infrastructure/filters/domain-exception.filter';
 import { Email } from '../src/customer/domain/email';
 import { EnsureEmailAvailableService } from '../src/customer/domain/ensure-email-available.service';
 import { GetCustomerByIdService } from '../src/customer/application/use-cases/get-customer-by-id.service';

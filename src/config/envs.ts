@@ -15,7 +15,7 @@ type EnvVarsSchema = {
   [K in keyof EnvVars]: joi.Schema;
 };
 
-const createEnvSchema = (schema: EnvVarsSchema) => {
+const createEnvSchema = (schema: EnvVarsSchema): joi.ObjectSchema<EnvVars> => {
   return joi.object<EnvVars>(schema).unknown();
 };
 const envVarsSchema = createEnvSchema({

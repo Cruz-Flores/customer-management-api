@@ -24,13 +24,15 @@ import { UpdateCustomerService } from '../application/use-cases/update-customer.
     },
     {
       provide: EnsureEmailAvailableService,
-      useFactory: (customerRepository: CustomerRepository) =>
+      useFactory: (
+        customerRepository: CustomerRepository,
+      ): EnsureEmailAvailableService =>
         new EnsureEmailAvailableService(customerRepository),
       inject: [CustomerRepository],
     },
     {
       provide: CustomerService,
-      useFactory: (customerRepository: CustomerRepository) =>
+      useFactory: (customerRepository: CustomerRepository): CustomerService =>
         new CustomerService(customerRepository),
       inject: [CustomerRepository],
     },
