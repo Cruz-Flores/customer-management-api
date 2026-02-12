@@ -1,0 +1,375 @@
+### Variables
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### Health Check / API Root
+GET {{baseUrl}}
+
+### ========================================
+### CUSTOMER MANAGEMENT ENDPOINTS
+### ========================================
+
+### 1. Create a new customer (Success case)
+# @name createNewCustomer
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john1.doe@example.com",
+  "phone": "+14155552671",
+  "address": {
+    "line1": "123 Main St",
+    "city": "New York",
+    "state": "NY",
+    "postalCode": "10001",
+    "country": "USA"
+  }
+}
+
+### 2. Create customer with optional address line2
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Smith",
+  "email": "jane.smith@example.com",
+  "phone": "+14155552672",
+  "address": {
+    "line1": "456 Oak Ave",
+    "line2": "Apt 4B",
+    "city": "Los Angeles",
+    "state": "CA",
+    "postalCode": "90001",
+    "country": "USA"
+  }
+}
+
+### 3. Create customer with duplicate email (409 Conflict)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Johnson",
+  "email": "john.doe@example.com",
+  "phone": "+14155552673",
+  "address": {
+    "line1": "789 Pine St",
+    "city": "Chicago",
+    "state": "IL",
+    "postalCode": "60601",
+    "country": "USA"
+  }
+}
+
+### 4. Create customer with invalid email format (400 Bad Request)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Bob",
+  "lastName": "Brown",
+  "email": "invalid-email",
+  "phone": "+14155552674",
+  "address": {
+    "line1": "321 Elm St",
+    "city": "Miami",
+    "state": "FL",
+    "postalCode": "33101",
+    "country": "USA"
+  }
+}
+
+### 5. Create customer with invalid phone format (400 Bad Request)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Carol",
+  "lastName": "White",
+  "email": "carol.white@example.com",
+  "phone": "invalid-phone",
+  "address": {
+    "line1": "654 Maple Dr",
+    "city": "Boston",
+    "state": "MA",
+    "postalCode": "02101",
+    "country": "USA"
+  }
+}
+
+### 6. Create customer with missing fields (400 Bad Request)
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "David",
+  "email": "david@example.com",
+  "address": {
+    "line1": "987 Cedar Ln",
+    "city": "Seattle",
+    "state": "WA",
+    "postalCode": "98101",
+    "country": "USA"
+  }
+}
+
+### ========================================
+### GET CUSTOMER BY ID
+### ========================================
+
+### 7. Get customer by ID (Success - replace with actual UUID)
+# @name getCustomer
+GET {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+### 8. Get customer with invalid UUID format (400 Bad Request)
+GET {{baseUrl}}/customers/invalid-uuid
+Content-Type: {{contentType}}
+
+### 9. Get customer that doesn't exist (404 Not Found)
+GET {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174999
+Content-Type: {{contentType}}
+
+### ========================================
+### LIST CUSTOMERS
+### ========================================
+
+### 10. List all customers (no filters)
+GET {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+### 11. List customers filtered by email
+GET {{baseUrl}}/customers?email=john.doe@example.com
+Content-Type: {{contentType}}
+
+### 12. List customers filtered by name (partial match)
+GET {{baseUrl}}/customers?name=John
+Content-Type: {{contentType}}
+
+### 13. List customers sorted by firstName ascending
+GET {{baseUrl}}/customers?sortBy=firstName&sortOrder=asc
+Content-Type: {{contentType}}
+
+### 14. List customers sorted by firstName descending
+GET {{baseUrl}}/customers?sortBy=firstName&sortOrder=desc
+Content-Type: {{contentType}}
+
+### 15. List customers sorted by availableCredit ascending
+GET {{baseUrl}}/customers?sortBy=availableCredit&sortOrder=asc
+Content-Type: {{contentType}}
+
+### 16. List customers sorted by availableCredit descending
+GET {{baseUrl}}/customers?sortBy=availableCredit&sortOrder=desc
+Content-Type: {{contentType}}
+
+### 17. List customers with invalid sortBy field (400 Bad Request)
+GET {{baseUrl}}/customers?sortBy=invalidField
+Content-Type: {{contentType}}
+
+### 18. List customers with invalid sortOrder value (400 Bad Request)
+GET {{baseUrl}}/customers?sortOrder=invalid
+Content-Type: {{contentType}}
+
+### ========================================
+### UPDATE CUSTOMER
+### ========================================
+
+### 19. Update customer with valid data (replace with actual UUID)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+{
+  "email": "newemail@example.com",
+  "phone": "+14155559999"
+}
+
+### 20. Update only customer phone (replace with actual UUID)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+{
+  "phone": "+14155559988"
+}
+
+### 21. Update only customer email (replace with actual UUID)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+{
+  "email": "updated.email@example.com"
+}
+
+### 22. Update customer address (replace with actual UUID)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+{
+  "address": {
+    "line1": "999 New Street",
+    "city": "San Francisco",
+    "state": "CA",
+    "postalCode": "94101",
+    "country": "USA"
+  }
+}
+
+### 23. Update customer with invalid UUID format (400 Bad Request)
+PUT {{baseUrl}}/customers/invalid-uuid
+Content-Type: {{contentType}}
+
+{
+  "email": "test@example.com"
+}
+
+### 24. Update customer that doesn't exist (404 Not Found)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174999
+Content-Type: {{contentType}}
+
+{
+  "email": "test@example.com"
+}
+
+### 25. Update customer with duplicate email (409 Conflict)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+{
+  "email": "jane.smith@example.com"
+}
+
+### 26. Update customer with invalid email format (400 Bad Request)
+PUT {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+{
+  "email": "invalid-email"
+}
+
+### ========================================
+### DELETE CUSTOMER
+### ========================================
+
+### 27. Delete customer (Success - replace with actual UUID)
+DELETE {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000
+Content-Type: {{contentType}}
+
+### 28. Delete customer with invalid UUID format (400 Bad Request)
+DELETE {{baseUrl}}/customers/invalid-uuid
+Content-Type: {{contentType}}
+
+### 29. Delete customer that doesn't exist (404 Not Found)
+DELETE {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174999
+Content-Type: {{contentType}}
+
+### ========================================
+### ADD CREDIT TO CUSTOMER
+### ========================================
+
+### 30. Add credit to customer (Success - replace with actual UUID)
+POST {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": 100.50
+}
+
+### 31. Add more credit to accumulate (replace with actual UUID)
+POST {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": 75.00
+}
+
+### 32. Add credit with invalid customer ID format (400 Bad Request)
+POST {{baseUrl}}/customers/invalid-uuid/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": 50.00
+}
+
+### 33. Add credit to non-existent customer (404 Not Found)
+POST {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174999/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": 50.00
+}
+
+### 34. Add negative credit amount (400 Bad Request)
+POST {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": -50.00
+}
+
+### 35. Add zero credit amount (500 Internal Server Error)
+POST {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": 0
+}
+
+### 36. Add credit without amount field (400 Bad Request)
+POST {{baseUrl}}/customers/123e4567-e89b-12d3-a456-426614174000/credit
+Content-Type: {{contentType}}
+
+{}
+
+### ========================================
+### WORKFLOW EXAMPLE: Complete Customer Lifecycle
+### ========================================
+
+### Step 1: Create a new customer
+# @name createNewCustomer
+POST {{baseUrl}}/customers
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Workflow",
+  "lastName": "Example",
+  "email": "workflow.example@test.com",
+  "phone": "+14155551234",
+  "address": {
+    "line1": "100 Test Street",
+    "city": "Test City",
+    "state": "TC",
+    "postalCode": "00000",
+    "country": "TestLand"
+  }
+}
+
+### Step 2: Get the created customer (use ID from response above)
+GET {{baseUrl}}/customers/{{createNewCustomer.response.body.$.id}}
+Content-Type: {{contentType}}
+
+### Step 3: Add credit to the customer
+POST {{baseUrl}}/customers/{{createNewCustomer.response.body.$.id}}/credit
+Content-Type: {{contentType}}
+
+{
+  "amount": 500.00
+}
+
+### Step 4: Update customer information
+PUT {{baseUrl}}/customers/{{createNewCustomer.response.body.$.id}}
+Content-Type: {{contentType}}
+
+{
+  "phone": "+14155559876"
+}
+
+### Step 5: Verify the updates
+GET {{baseUrl}}/customers/{{createNewCustomer.response.body.$.id}}
+Content-Type: {{contentType}}
+
+### Step 6: Delete the customer (cleanup)
+DELETE {{baseUrl}}/customers/{{createNewCustomer.response.body.$.id}}
+Content-Type: {{contentType}}
