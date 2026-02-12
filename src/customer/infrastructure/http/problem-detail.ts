@@ -5,6 +5,12 @@ export enum ProblemType {
   ResourceNotFound = `${BASE_URL}/resource-not-found`,
   Conflict = `${BASE_URL}/conflict`,
   InvalidParameter = `${BASE_URL}/invalid-parameter`,
+  Unauthorized = `${BASE_URL}/unauthorized`,
+  Forbidden = `${BASE_URL}/forbidden`,
+  TooManyRequests = `${BASE_URL}/too-many-requests`,
+  ServiceUnavailable = `${BASE_URL}/service-unavailable`,
+  ClientError = `${BASE_URL}/client-error`,
+  ServerError = `${BASE_URL}/server-error`,
   DomainError = `${BASE_URL}/domain-error`,
   InternalError = `${BASE_URL}/internal-error`,
 }

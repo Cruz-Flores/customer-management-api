@@ -8,12 +8,70 @@ import {
 import { Response } from 'express';
 
 import { DomainError } from '../../domain/errors/domain-error';
+import { mapDomainError } from './error-mapper';
 import {
   ProblemDetail,
   ProblemDetailError,
   ProblemType,
 } from './problem-detail';
-import { mapDomainError } from './error-mapper';
+
+type StatusMapping = { type: ProblemType; title: string };
+
+const STATUS_CODE_MAP: Record<number, StatusMapping> = {
+  [HttpStatus.BAD_REQUEST]: {
+    type: ProblemType.InvalidParameter,
+    title: 'Bad Request',
+  },
+  [HttpStatus.UNAUTHORIZED]: {
+    type: ProblemType.Unauthorized,
+    title: 'Unauthorized',
+  },
+  [HttpStatus.FORBIDDEN]: {
+    type: ProblemType.Forbidden,
+    title: 'Forbidden',
+  },
+  [HttpStatus.NOT_FOUND]: {
+    type: ProblemType.ResourceNotFound,
+    title: 'Resource Not Found',
+  },
+  [HttpStatus.CONFLICT]: {
+    type: ProblemType.Conflict,
+    title: 'Conflict',
+  },
+  [HttpStatus.UNPROCESSABLE_ENTITY]: {
+    type: ProblemType.ValidationError,
+    title: 'Validation Error',
+  },
+  [HttpStatus.TOO_MANY_REQUESTS]: {
+    type: ProblemType.TooManyRequests,
+    title: 'Too Many Requests',
+  },
+  [HttpStatus.INTERNAL_SERVER_ERROR]: {
+    type: ProblemType.InternalError,
+    title: 'Internal Server Error',
+  },
+  [HttpStatus.SERVICE_UNAVAILABLE]: {
+    type: ProblemType.ServiceUnavailable,
+    title: 'Service Unavailable',
+  },
+};
+
+function resolveStatusMapping(status: number): StatusMapping {
+  const mapped = STATUS_CODE_MAP[status];
+  if (mapped) {
+    return mapped;
+  }
+
+  if (status >= 400 && status < 500) {
+    return { type: ProblemType.ClientError, title: 'Client Error' };
+  }
+
+  if (status >= 500 && status < 600) {
+    return { type: ProblemType.ServerError, title: 'Server Error' };
+  }
+
+  return { type: ProblemType.InternalError, title: 'Internal Server Error' };
+}
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
@@ -63,14 +121,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private handleHttpException(exception: HttpException): ProblemDetail {
     const status = exception.getStatus();
     const exceptionResponse = exception.getResponse();
+    const { type, title } = resolveStatusMapping(status);
 
     if (typeof exceptionResponse !== 'object' || exceptionResponse === null) {
-      return {
-        type: ProblemType.InternalError,
-        title: 'Internal Server Error',
-        status,
-        detail: exception.message,
-      };
+      return { type, title, status, detail: exception.message };
     }
 
     const responseObj = exceptionResponse as Record<string, unknown>;
@@ -81,8 +135,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     return {
-      type: ProblemType.InvalidParameter,
-      title: 'Invalid Parameter',
+      type,
+      title,
       status,
       detail: typeof rawMessage === 'string' ? rawMessage : exception.message,
     };
