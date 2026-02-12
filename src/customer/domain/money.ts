@@ -1,3 +1,5 @@
+import { InvalidValueObjectException } from './exceptions/invalid-value-object.exception';
+
 export class Money {
   private readonly amount: number;
 
@@ -7,10 +9,12 @@ export class Money {
 
   static create(value: number): Money {
     if (value === null || isNaN(value)) {
-      throw new Error('Money amount must be a valid number');
+      throw new InvalidValueObjectException(
+        'Money amount must be a valid number',
+      );
     }
     if (value < 0) {
-      throw new Error('Money amount cannot be negative');
+      throw new InvalidValueObjectException('Money amount cannot be negative');
     }
     return new Money(Number(value));
   }
@@ -21,7 +25,9 @@ export class Money {
 
   subtract(other: Money): Money {
     if (other.amount > this.amount) {
-      throw new Error('Insufficient funds to subtract this amount');
+      throw new InvalidValueObjectException(
+        'Insufficient funds to subtract this amount',
+      );
     }
     return new Money(this.amount - other.amount);
   }

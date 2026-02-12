@@ -1,3 +1,5 @@
+import { InvalidValueObjectException } from './exceptions/invalid-value-object.exception';
+
 export class Name {
   private readonly firstName: string;
   private readonly lastName: string;
@@ -11,10 +13,10 @@ export class Name {
     const isValid = (field: string): boolean =>
       !field || field.trim().length === 0;
     if (isValid(firstName)) {
-      throw new Error('First name is required');
+      throw new InvalidValueObjectException('First name is required');
     }
     if (isValid(lastName)) {
-      throw new Error('Last name is required');
+      throw new InvalidValueObjectException('Last name is required');
     }
     const normalizedFirst = firstName.trim();
     const normalizedLast = lastName.trim();
