@@ -115,11 +115,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       return mapped;
     }
 
+    this.logger.error(exception);
+
     return {
       type: ProblemType.DomainError,
       title: 'Domain Error',
       status: HttpStatus.INTERNAL_SERVER_ERROR,
-      detail: exception.message,
+      detail: 'An unexpected error occurred',
     };
   }
 

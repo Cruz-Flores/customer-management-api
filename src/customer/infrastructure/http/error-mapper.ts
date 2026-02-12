@@ -40,11 +40,13 @@ export function mapDomainError(error: DomainError): ProblemDetail | null {
   if (!mapped) {
     return null;
   }
+  const isValidationError = mapped.type === ProblemType.ValidationError;
 
   return {
     type: mapped.type,
     title: mapped.title,
     status: mapped.status,
     detail: error.message,
+    ...(isValidationError ? { errors: [{ message: error.message }] } : {}),
   };
 }
