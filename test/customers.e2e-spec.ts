@@ -12,8 +12,8 @@ import { CustomersController } from '../src/customer/infrastructure/customers.co
 import { CustomerResponseDto } from '../src/customer/application/dtos/customer-response.dto';
 import { CustomerService } from '../src/customer/domain/customer.service';
 import { DeleteCustomerService } from '../src/customer/application/use-cases/delete-customer.service';
-import { DomainExceptionFilter } from '../src/customer/infrastructure/filters/domain-exception.filter';
 import { Email } from '../src/customer/domain/email';
+import { GlobalExceptionFilter } from '../src/customer/infrastructure/http/global-exception.filter';
 import { EnsureEmailAvailableService } from '../src/customer/domain/ensure-email-available.service';
 import { GetCustomerByIdService } from '../src/customer/application/use-cases/get-customer-by-id.service';
 import { Id } from '../src/customer/domain/id';
@@ -25,10 +25,11 @@ import { RegisterCustomerService } from '../src/customer/application/use-cases/r
 import { UpdateCustomerService } from '../src/customer/application/use-cases/update-customer.service';
 
 type ErrorResponse = {
-  statusCode: number;
-  message: string | string[];
-  code?: string;
-  error?: string;
+  type: string;
+  title: string;
+  status: number;
+  detail: string;
+  errors?: { field?: string; message: string; code?: string }[];
 };
 
 describe('CustomersController (e2e)', () => {
@@ -72,7 +73,7 @@ describe('CustomersController (e2e)', () => {
         transform: true,
       }),
     );
-    app.useGlobalFilters(new DomainExceptionFilter());
+    app.useGlobalFilters(new GlobalExceptionFilter());
     await app.init();
     inMemoryRepository =
       moduleRef.get<InMemoryCustomerRepository>(CustomerRepository);
@@ -154,12 +155,12 @@ describe('CustomersController (e2e)', () => {
           .expect(409);
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
+        expect(body.detail).toEqual(expect.any(String));
         expect(body).toMatchObject({
-          statusCode: 409,
-          code: 'EMAIL_ALREADY_TAKEN',
+          type: expect.stringContaining('conflict') as unknown,
+          title: 'Conflict',
         });
-        expect(body.message).toContain('duplicate@example.com');
+        expect(body.detail).toContain('duplicate@example.com');
       });
 
       it('should be case-insensitive for email uniqueness', async () => {
@@ -183,7 +184,7 @@ describe('CustomersController (e2e)', () => {
 
         const body = response.body as ErrorResponse;
 
-        expect(body.code).toBe('EMAIL_ALREADY_TAKEN');
+        expect(body.type).toContain('conflict');
       });
     });
 
@@ -196,11 +197,14 @@ describe('CustomersController (e2e)', () => {
           .send(dto)
           .expect(400);
         const body = response.body as ErrorResponse;
-        const messages = body.message as string[];
 
-        expect(messages).toEqual(expect.any(Array));
-        expect(messages).toEqual(
-          expect.arrayContaining([expect.stringContaining('firstName')]),
+        expect(body.errors).toEqual(expect.any(Array));
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('firstName') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -213,10 +217,13 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
 
         const body = response.body as ErrorResponse;
-        const messages = body.message as string[];
 
-        expect(messages).toEqual(
-          expect.arrayContaining([expect.stringContaining('lastName')]),
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('lastName') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -229,10 +236,13 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
 
         const body = response.body as ErrorResponse;
-        const messages = body.message as string[];
 
-        expect(messages).toEqual(
-          expect.arrayContaining([expect.stringContaining('email')]),
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('email') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -245,10 +255,13 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
 
         const body = response.body as ErrorResponse;
-        const messages = body.message as string[];
 
-        expect(messages).toEqual(
-          expect.arrayContaining([expect.stringContaining('email')]),
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('email') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -261,10 +274,13 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
 
         const body = response.body as ErrorResponse;
-        const messages = body.message as string[];
 
-        expect(messages).toEqual(
-          expect.arrayContaining([expect.stringContaining('phone')]),
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('phone') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -277,10 +293,13 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
 
         const body = response.body as ErrorResponse;
-        const messages = body.message as string[];
 
-        expect(messages).toEqual(
-          expect.arrayContaining([expect.stringContaining('phone')]),
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('phone') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -290,23 +309,16 @@ describe('CustomersController (e2e)', () => {
         return request(app.getHttpServer())
           .post('/customers')
           .send(dto)
-          .expect(500); // Service tries to access undefined.line1, causing TypeError
+          .expect(500); // Address not validated at DTO level, TypeError when accessing undefined
       });
 
       it('should return 400 when address fields are empty', async () => {
         const dto = CustomerFactory.createInvalidAddressDto();
 
-        const response = await request(app.getHttpServer())
+        return request(app.getHttpServer())
           .post('/customers')
           .send(dto)
           .expect(400);
-
-        const body = response.body as ErrorResponse;
-        const messages = Array.isArray(body.message)
-          ? body.message
-          : [body.message];
-
-        expect(messages.length).toBeGreaterThan(0);
       });
     });
   });
@@ -342,11 +354,9 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
 
         const body = response.body as ErrorResponse;
-        const message = body.message;
 
-        // ParseUUIDPipe throws a standard validation error
-        expect(message).toEqual(expect.any(String));
-        expect(message).toContain('uuid');
+        expect(body.detail).toEqual(expect.any(String));
+        expect(body.type).toContain('invalid-parameter');
       });
 
       it('should return 400 for malformed UUID', () => {
@@ -367,9 +377,9 @@ describe('CustomersController (e2e)', () => {
           .expect(404);
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
-        expect(body.code).toEqual('CUSTOMER_NOT_FOUND');
-        expect(body.message).toContain(nonExistentId);
+        expect(body.detail).toEqual(expect.any(String));
+        expect(body.type).toContain('resource-not-found');
+        expect(body.detail).toContain(nonExistentId);
       });
     });
   });
@@ -495,9 +505,14 @@ describe('CustomersController (e2e)', () => {
           .get('/customers?sortBy=invalidField')
           .expect(400);
 
-        expect((response.body as ErrorResponse).statusCode).toBe(400);
-        expect((response.body as ErrorResponse).message).toEqual(
-          expect.arrayContaining([expect.stringContaining('sortBy')]),
+        const body = response.body as ErrorResponse;
+        expect(body.status).toBe(400);
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('sortBy') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -506,9 +521,14 @@ describe('CustomersController (e2e)', () => {
           .get('/customers?sortOrder=invalid')
           .expect(400);
 
-        expect((response.body as ErrorResponse).statusCode).toBe(400);
-        expect((response.body as ErrorResponse).message).toEqual(
-          expect.arrayContaining([expect.stringContaining('sortOrder')]),
+        const body = response.body as ErrorResponse;
+        expect(body.status).toBe(400);
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('sortOrder') as unknown,
+            }),
+          ]),
         );
       });
     });
@@ -564,8 +584,7 @@ describe('CustomersController (e2e)', () => {
 
         const body = response.body as ErrorResponse;
 
-        // ParseUUIDPipe throws a standard validation error
-        expect(body.message).toEqual(expect.any(String));
+        expect(body.detail).toEqual(expect.any(String));
       });
     });
 
@@ -580,8 +599,8 @@ describe('CustomersController (e2e)', () => {
           .expect(404);
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
-        expect(body.code).toEqual('CUSTOMER_NOT_FOUND');
+        expect(body.detail).toEqual(expect.any(String));
+        expect(body.type).toContain('resource-not-found');
       });
     });
 
@@ -602,8 +621,8 @@ describe('CustomersController (e2e)', () => {
           .expect(409);
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
-        expect(body.code).toEqual('EMAIL_ALREADY_TAKEN');
+        expect(body.detail).toEqual(expect.any(String));
+        expect(body.type).toContain('conflict');
       });
     });
 
@@ -617,9 +636,14 @@ describe('CustomersController (e2e)', () => {
           .send({ email: 'invalid-email' })
           .expect(400);
 
-        expect((response.body as ErrorResponse).statusCode).toBe(400);
-        expect((response.body as ErrorResponse).message).toEqual(
-          expect.arrayContaining([expect.stringContaining('email')]),
+        const body = response.body as ErrorResponse;
+        expect(body.status).toBe(400);
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('email') as unknown,
+            }),
+          ]),
         );
       });
 
@@ -627,12 +651,10 @@ describe('CustomersController (e2e)', () => {
         const customer = createTestCustomer();
         await inMemoryRepository.save(customer);
 
-        const response = await request(app.getHttpServer())
+        return request(app.getHttpServer())
           .put(`/customers/${customer.getId().getValue()}`)
           .send({ phone: 'invalid-phone' })
-          .expect(500); // Domain layer throws generic Error, caught by default handler
-
-        expect((response.body as ErrorResponse).statusCode).toBe(500);
+          .expect(400);
       });
     });
   });
@@ -660,8 +682,7 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
         const body = response.body as ErrorResponse;
 
-        // ParseUUIDPipe throws a standard validation error
-        expect(body.message).toEqual(expect.any(String));
+        expect(body.detail).toEqual(expect.any(String));
       });
     });
 
@@ -674,8 +695,8 @@ describe('CustomersController (e2e)', () => {
           .expect(404);
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
-        expect(body.code).toEqual('CUSTOMER_NOT_FOUND');
+        expect(body.detail).toEqual(expect.any(String));
+        expect(body.type).toContain('resource-not-found');
       });
     });
   });
@@ -738,7 +759,7 @@ describe('CustomersController (e2e)', () => {
           .expect(400);
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
+        expect(body.detail).toEqual(expect.any(String));
       });
     });
 
@@ -754,8 +775,8 @@ describe('CustomersController (e2e)', () => {
 
         const body = response.body as ErrorResponse;
 
-        expect(body.message).toEqual(expect.any(String));
-        expect(body.code).toEqual('CUSTOMER_NOT_FOUND');
+        expect(body.detail).toEqual(expect.any(String));
+        expect(body.type).toContain('resource-not-found');
       });
     });
 
@@ -766,12 +787,10 @@ describe('CustomersController (e2e)', () => {
 
         const creditDto = CustomerFactory.createInvalidCreditAmountDto();
 
-        const response = await request(app.getHttpServer())
+        return request(app.getHttpServer())
           .post(`/customers/${customer.getId().getValue()}/credit`)
           .send(creditDto)
           .expect(400);
-
-        expect((response.body as ErrorResponse).statusCode).toBe(400);
       });
 
       it('should return 400 for zero credit amount', async () => {
@@ -780,12 +799,10 @@ describe('CustomersController (e2e)', () => {
 
         const creditDto = CustomerFactory.createZeroCreditAmountDto();
 
-        const response = await request(app.getHttpServer())
+        return request(app.getHttpServer())
           .post(`/customers/${customer.getId().getValue()}/credit`)
           .send(creditDto)
-          .expect(500); // Domain layer throws generic Error, caught by default handler
-
-        expect((response.body as ErrorResponse).statusCode).toBe(500);
+          .expect(400);
       });
 
       it('should return 400 when amount is missing', async () => {
@@ -797,9 +814,14 @@ describe('CustomersController (e2e)', () => {
           .send({})
           .expect(400);
 
-        expect((response.body as ErrorResponse).statusCode).toBe(400);
-        expect((response.body as ErrorResponse).message).toEqual(
-          expect.arrayContaining([expect.stringContaining('amount')]),
+        const body = response.body as ErrorResponse;
+        expect(body.status).toBe(400);
+        expect(body.errors).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              message: expect.stringContaining('amount') as unknown,
+            }),
+          ]),
         );
       });
     });

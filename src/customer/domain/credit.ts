@@ -1,3 +1,4 @@
+import { InvalidValueObjectException } from './exceptions/invalid-value-object.exception';
 import { Money } from './money';
 
 export class Credit {
@@ -9,7 +10,9 @@ export class Credit {
 
   static create(initial: Money): Credit {
     if (initial.toNumber() < 0) {
-      throw new Error('Available credit cannot start negative');
+      throw new InvalidValueObjectException(
+        'Available credit cannot start negative',
+      );
     }
     return new Credit(initial);
   }
@@ -28,7 +31,9 @@ export class Credit {
 
   add(amount: Money): Credit {
     if (amount.toNumber() <= 0) {
-      throw new Error('Amount added to credit must be greater than 0');
+      throw new InvalidValueObjectException(
+        'Amount added to credit must be greater than 0',
+      );
     }
     return new Credit(this.value.add(amount));
   }

@@ -1,3 +1,5 @@
+import { InvalidValueObjectException } from './exceptions/invalid-value-object.exception';
+
 type CreateParams = {
   line1: string;
   line2?: string;
@@ -41,19 +43,19 @@ export class Address {
   }: CreateParams): Address {
     const isEmpty = (v?: string): boolean => !v || v.trim().length === 0;
     if (isEmpty(line1)) {
-      throw new Error('Address line1 is required');
+      throw new InvalidValueObjectException('Address line1 is required');
     }
     if (isEmpty(city)) {
-      throw new Error('City is required');
+      throw new InvalidValueObjectException('City is required');
     }
     if (isEmpty(state)) {
-      throw new Error('State is required');
+      throw new InvalidValueObjectException('State is required');
     }
     if (isEmpty(postalCode)) {
-      throw new Error('Postal code is required');
+      throw new InvalidValueObjectException('Postal code is required');
     }
     if (isEmpty(country)) {
-      throw new Error('Country is required');
+      throw new InvalidValueObjectException('Country is required');
     }
     const normalizedLine1 = line1.trim();
     const normalizedLine2 = line2?.trim();

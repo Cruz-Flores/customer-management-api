@@ -1,3 +1,5 @@
+import { InvalidValueObjectException } from './exceptions/invalid-value-object.exception';
+
 export class Email {
   private readonly value: string;
 
@@ -7,12 +9,12 @@ export class Email {
 
   static create(email: string): Email {
     if (!email || email.trim().length === 0) {
-      throw new Error('Email is required');
+      throw new InvalidValueObjectException('Email is required');
     }
     const normalized = email.trim().toLowerCase();
     const basicRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     if (!basicRegex.test(normalized)) {
-      throw new Error(`Invalid email format: "${email}"`);
+      throw new InvalidValueObjectException(`Invalid email format: "${email}"`);
     }
 
     return new Email(normalized);
