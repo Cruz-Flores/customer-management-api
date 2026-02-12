@@ -128,18 +128,18 @@ export class CustomersController {
     return await this.deleteCustomerService.execute(id);
   }
 
-  @Post(':customerId/credit')
+  @Post(':id/credit')
   @ApiOperation({ summary: 'Add credit to customer account' })
-  @ApiParam({ name: 'customerId', description: 'Customer UUID', type: String })
+  @ApiParam({ name: 'id', description: 'Customer UUID', type: String })
   @ApiOkResponse({
     description: 'Credit added successfully',
     type: CustomerResponseDto,
   })
   @ApiNotFoundResponse({ description: 'Customer not found' })
   async addCredit(
-    @Param('customerId', ParseUUIDPipe) customerId: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AddCreditDto,
   ): Promise<CustomerResponseDto> {
-    return this.addCreditService.execute(customerId, dto.amount);
+    return this.addCreditService.execute(id, dto.amount);
   }
 }
